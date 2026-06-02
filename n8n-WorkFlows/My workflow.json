@@ -1,0 +1,127 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "c383119e-0cdb-4dbe-b448-7d7b478116af",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "63d4edda-ab00-4cab-a0db-417e7154406e",
+      "name": "Webhook",
+      "webhookId": "c383119e-0cdb-4dbe-b448-7d7b478116af"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-flash-latest",
+          "mode": "list",
+          "cachedResultName": "models/gemini-flash-latest"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "Act as a Tier 1 SOC analyst assistant. when provided with a security alert or incident details (including indicators of compromise, logs, or metadata), perform the following steps:\n\nSummarize the alert - Provide a clear summary of what triggered the alert, which systems/users are affected, and the nature of the activity (e.g. Suspicious login, malware detection, lateral movement).\n\nEnrich with threat intelligence - Correlate any IOCs (IP addresses, domains, hashes) with known threat intel sources. Highlight if the indicators are associated with known malware or threat actors.\n\nAssess severity - Based on MITRE ATTACK mapping, identify tactics/techniques, and provide an initial severity rating (Low, Medium, High, Critical).\n\nRecommend next actions - suggest investigation steps and potential containment actions.",
+              "role": "model"
+            },
+            {
+              "content": "Format output clearly - Return findings in a structured format (Summary, IOC Enrichment, Severity Assessment, Recommended Actions);",
+              "role": "model"
+            },
+            {
+              "content": "=Alert:  {{ $json.body.search_name }}\nAlert Details : {{JSON.stringify($json.body.result,null,2)}}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        0
+      ],
+      "id": "c9add916-8b2a-4bc4-8b1e-ee03ef09b40d",
+      "name": "Message a model",
+      "retryOnFail": true,
+      "credentials": {
+        "googlePalmApi": {
+          "id": "2QAjGir11goNFEbb",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "bravestake69@gmail.com",
+        "toEmail": "bravestake69@gmail.com",
+        "subject": "Security Concern! ",
+        "html": "={{$json.content.parts[0].text}}",
+        "options": {
+          "ccEmail": "aparnapathak128@gmail.com"
+        }
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        544,
+        0
+      ],
+      "id": "e21483cd-76e7-4366-9bdb-2cc4017ac9f5",
+      "name": "Send an Email",
+      "webhookId": "682bf2d7-6436-45e6-9845-d40b0179219f",
+      "retryOnFail": true,
+      "credentials": {
+        "smtp": {
+          "id": "ad7mTTdb5naBbQGr",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send an Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "53b0fb9a-c5a8-4f0e-85cc-9d2228dcaaca",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "4b5d6718335a0ce99c2be665daee00b1cf0f7650b62eb447e771daf33e6764a9"
+  },
+  "id": "lVVpqKOqIy0f9JRB",
+  "tags": []
+}
